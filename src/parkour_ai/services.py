@@ -263,6 +263,8 @@ class ProjectService:
             return base
         if name == "train":
             return base
+        if name == "train_rl":
+            return [python, "-u", str(ROOT / "scripts" / "train_ppo.py"), "--config", str(self.config_path)]
         if name == "export_openvino":
             return [
                 python,
@@ -297,7 +299,7 @@ class ProjectService:
         backend: str | None = None,
         precision: str | None = None,
     ) -> ProcessStatus:
-        if name not in {"collect", "train", "play", "export_openvino"}:
+        if name not in {"collect", "train", "train_rl", "play", "export_openvino"}:
             raise ValueError(f"Unsupported process: {name}")
         with self._lock:
             state = self._processes.setdefault(name, ProcessStatus(name))

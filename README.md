@@ -34,7 +34,7 @@ Run `python -m parkour_ai`, or double-click `start.bat` on Windows.
 | **Overview** | Dataset counts, best checkpoint metrics, quick actions |
 | **Capture** | Start/stop demonstration recording, undo the latest sample |
 | **Review** | Per-sample keep/reject/undo and advanced timeline cleanup |
-| **Train** | Continue training `best.pt`, live training log |
+| **Train** | SFT training and PPO fine-tuning, live logs |
 | **Deploy** | Torch/OpenVINO runtime, FP32/INT8, export IR, dry-run/live |
 | **Settings** | Capture source, control backend, thresholds, intervals, epochs |
 
@@ -64,7 +64,7 @@ git clone <repository-url> parkour-ai-mumu
 cd parkour-ai-mumu
 
 uv venv .venv
-uv pip install --python .venv/Scripts/python.exe -e ".[train,scrcpy,openvino,dev]"
+uv pip install --python .venv/Scripts/python.exe -e ".[train,scrcpy,openvino,rl,dev]"
 
 copy config.example.yaml config.yaml
 ```
@@ -224,6 +224,32 @@ Reproduce:
 
 Action recall is perfect on this held-out session; the main remaining error is idle frames being classified as actions (21 left, 33 right, 14 jump, 7 slide false positives). Left/right precision is therefore 0.67/0.58. The validation session contains 189 action frames; very small differences between checkpoints should not be over-interpreted.
 
+## Stage-2 PPO fine-tuning (optional)
+
+PPO continues from the SFT policy in the live game. The SFT ResNet18 trunk is frozen and used as the PPO feature extractor; a KL term keeps the actor close to the supervised policy.
+
+```powershell
+uv pip install --python .venv/Scripts/python.exe -e ".[rl]"
+.\.venv\Scripts\python.exe scripts/train_ppo.py --timesteps 10000
+```
+
+Or use **Train → ▶ START PPO** in the UI. The game must already be running.
+
+What the RL pipeline includes:
+
+- live Gymnasium environment (`rl_env.py`): window observations, keyboard/MaaTouch actions
+- coin counter OCR via **OnnxOCR** (`coin_ocr.py`), rate-limited to prevent jackpot rewards
+- survival reward, game-over penalty, action penalty, reward clipping
+- automatic game reset through ADB BACK/tap plus OCR start/skip detection
+- frozen SFT feature extractor (`rl_policy.py`)
+- `SFTAnchoredPPO` with clipped value loss, target KL, and KL-to-SFT loss (`rl_ppo.py`)
+- deterministic held-out evaluation every `rl.eval_freq` steps (`rl_eval.py`)
+- best PPO checkpoint saved to `artifacts/ppo_best.zip`
+
+Relevant configuration is under `rl:` and `coin:`. The default reward is intentionally small and bounded: coin reward is divided by `coin_reward_scale`, a single step can gain at most `coin_max_delta` coins, and total step reward is clipped to `max_step_reward`.
+
+Data is never committed to the repository; collect your own sessions. PPO does not modify `artifacts/best.pt`.
+
 ## Inference
 
 | Backend | Device | Notes |
@@ -313,11 +339,17 @@ src/parkour_ai/
   ov_backend.py      OpenVINO runtime
   ov_export.py       FP32/INT8 IR export
   preprocess.py      letterbox + numpy preprocessing
+  coin_ocr.py        OnnxOCR coin counter and UI text reader
+  rl_env.py          live PPO environment
+  rl_policy.py       frozen SFT feature extractor
+  rl_ppo.py          KL-anchored PPO
+  rl_eval.py         held-out PPO evaluation callback
   window.py          Win32 focus helpers
   device/            adb, window capture, keyboard, MaaTouch, scrcpy
 scripts/
   analyze_timing.py  collection timing report
   evaluate.py        held-out checkpoint evaluation
+  train_ppo.py       stage-2 PPO training
 tests/               core data/model/inference/UI-command tests
 artifacts/best.pt    deployed checkpoint
 docs/ui.png          UI screenshot
@@ -330,7 +362,7 @@ vendor/runtime/  MaaTouch and scrcpy server assets
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Current suite: **73 passed, 1 skipped**.
+Current suite: **75 passed, 1 skipped**.
 
 OpenVINO tests are skipped by default because OpenVINO keeps non-daemon worker threads alive. Run them explicitly:
 

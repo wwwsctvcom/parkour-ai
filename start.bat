@@ -12,7 +12,7 @@ if not exist "%PYTHON%" (
     echo.
     echo Create it first, for example:
     echo   uv venv .venv
-    echo   uv pip install --python .venv\Scripts\python.exe -e ".[train,scrcpy,openvino,dev]"
+    echo   uv pip install --python .venv\Scripts\python.exe -e ".[train,scrcpy,openvino,rl,dev]"
     pause
     exit /b 1
 )

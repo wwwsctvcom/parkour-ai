@@ -235,3 +235,24 @@ def test_resume_replaces_existing_best_only_after_improvement(tmp_path, monkeypa
     saved = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     assert saved["improved"] is True
     assert saved["previous_best_validation_macro_f1"] == 0.0
+
+
+def test_coin_reader_debounces_and_rejects_jumps(monkeypatch) -> None:
+    from parkour_ai import coin_ocr
+    from parkour_ai.coin_ocr import CoinReader
+
+    class Engine:
+        def __init__(self):
+            self.values = [("140", 0.99), ("900", 0.99), ("142", 0.60), ("142", 0.60)]
+
+        def ocr(self, *_args, **_kwargs):
+            return [[self.values.pop(0)]]
+
+    engine = Engine()
+    monkeypatch.setattr(coin_ocr, "_engine", lambda: engine)
+    reader = CoinReader([0, 0, 1, 1], max_monotonic_jump=500)
+    image = Image.new("RGB", (100, 100))
+    assert reader.read(image) == 140
+    assert reader.read(image) == 140  # rejected jump
+    assert reader.read(image) == 140  # first 142 is below confirm score
+    assert reader.read(image) == 142  # debounce confirms it

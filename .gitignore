@@ -8,3 +8,4 @@ data/*.jsonl
 logs/
 experiments/
 artifacts/openvino/
+artifacts/*.zip

@@ -99,3 +99,47 @@ play:
   confidence_threshold: 0.5
   cooldown_ms: 450
   repeat_after_ms: 950
+
+coin:
+  enabled: true
+  region: [0.786, 0.042, 0.195, 0.040]
+  normalized: true
+  min_score: 0.55
+  confirm_score: 0.90
+  max_monotonic_jump: 500
+
+rl:
+  sft_checkpoint: artifacts/best.pt
+  output: artifacts/ppo_best.zip
+  timesteps: 10000
+  n_steps: 256
+  batch_size: 64
+  n_epochs: 4
+  learning_rate: 0.0001
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  clip_range_vf: 0.2
+  target_kl: 0.02
+  ent_coef: 0.01
+  vf_coef: 1.0
+  max_grad_norm: 0.5
+  kl_coef: 0.2
+  step_interval_ms: 120
+  coin_poll_interval_ms: 500
+  game_over_poll_interval_ms: 500
+  coin_reward_scale: 50.0
+  coin_max_delta: 10
+  max_step_reward: 1.0
+  action_penalty: 0.0
+  survival_reward: 0.001
+  game_over_penalty: -1.0
+  max_episode_steps: 600
+  eval_session: null
+  eval_frames: 128
+  eval_freq: 2048
+  start_tap: [0.594, 0.830]
+  back_presses: 5
+  start_keywords: ["点击开跑", "点击开始", "开始游戏", "开始跑酷", "PLAY"]
+  skip_keywords: ["跳过", "关闭", "skip"]
+  game_over_keywords: ["新纪录", "最佳记录", "继续游戏", "免费重", "再来一次"]

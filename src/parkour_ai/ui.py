@@ -737,6 +737,20 @@ class ParkourUI:
                 anchor="w"
             )
 
+        self.rl_status = tk.StringVar(value="○ IDLE")
+        rl_card = self._card(page, fill="x", pady=(0, 7))
+        rl_row = tk.Frame(rl_card, bg=CARD)
+        rl_row.pack(fill="x", padx=10, pady=6)
+        tk.Label(rl_row, text="RL", bg=CARD, fg="#7c3aed", font=("Segoe UI Symbol", 10, "bold")).pack(side="left")
+        tk.Label(rl_row, text="PPO FINE-TUNE", bg=CARD, fg=TEXT, font=("Consolas", 8, "bold")).pack(
+            side="left", padx=(5, 8)
+        )
+        tk.Label(rl_row, textvariable=self.rl_status, bg=CARD, fg=MUTED,
+                 font=("Consolas", 7, "bold")).pack(side="left")
+        self._button(rl_row, "▤ LOG", self._show_rl_log, soft=True, small=True).pack(side="right", padx=(4, 0))
+        self._button(rl_row, "■ STOP", self._stop_rl, color=DANGER, small=True).pack(side="right", padx=(4, 0))
+        self._button(rl_row, "▶ START PPO", self._start_rl, color="#7c3aed", small=True).pack(side="right")
+
         panel = ProcessPanel(
             page,
             "train",
@@ -1072,6 +1086,35 @@ class ParkourUI:
         self._sync_process_state()
         self._refresh_status(force=True)
 
+    def _start_rl(self) -> None:
+        try:
+            self.service.focus_game()
+            self.service.start("train_rl")
+        except Exception as exc:
+            messagebox.showerror("RL start failed", str(exc), parent=self.root)
+            return
+        self._sync_process_state()
+
+    def _stop_rl(self) -> None:
+        self.service.stop("train_rl")
+        self._sync_process_state()
+
+    def _show_rl_log(self) -> None:
+        top = tk.Toplevel(self.root)
+        top.title("PPO training log")
+        top.geometry("760x420")
+        top.configure(bg=BG)
+        view = LogView(top, "PPO TRAINING")
+        view.pack(fill="both", expand=True, padx=10, pady=10)
+
+        def poll() -> None:
+            if not top.winfo_exists():
+                return
+            view.set_lines(self.service.logs("train_rl")[-300:])
+            top.after(500, poll)
+
+        poll()
+
     def _start_play_dry(self) -> None:
         self._run_start(
             "play",
@@ -1241,6 +1284,9 @@ class ParkourUI:
                 self._refresh_status(force=True)
             if name == "play" and was and not now:
                 self._refresh_status(force=True)
+        rl_running = bool(running.get("train_rl"))
+        self.rl_status.set("● RUNNING" if rl_running else "○ IDLE")
+        any_running = any_running or rl_running
         export_running = bool(running.get("export_openvino"))
         was_export = self._was_running.get("export_openvino", False)
         self._was_running["export_openvino"] = export_running

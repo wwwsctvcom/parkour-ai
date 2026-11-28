@@ -22,6 +22,7 @@ dependencies = [
 train = ["torch==2.13.0+cu126", "torchvision==0.28.0"]
 scrcpy = ["adbutils>=2.0", "av>=12.0"]
 openvino = ["openvino>=2025.0", "nncf>=2.14"]
+rl = ["stable-baselines3>=2.3,<3", "gymnasium>=1.0", "onnxocr>=4.0"]
 dev = ["pytest>=8.0"]
 
 [project.scripts]

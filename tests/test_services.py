@@ -124,3 +124,10 @@ def test_settings_round_trip(tmp_path: Path) -> None:
     assert reloaded.settings()["control"] == "maatouch"
     assert reloaded.settings()["ov_precision"] == "fp32"
     assert reloaded.settings()["training_epochs"] == 8
+
+
+def test_rl_training_command_targets_script(tmp_path: Path) -> None:
+    service = _service(tmp_path)
+    command = service._command("train_rl")
+    assert any("train_ppo.py" in part for part in command)
+    assert "--config" in command
