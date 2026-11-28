@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parkour-ai-mumu"
+version = "0.3.0"
+description = "MuMu parkour collector, behavior-cloning trainer, and CPU/GPU inference console"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+dependencies = [
+  "Pillow>=10.0",
+  "PyYAML>=6.0",
+  "pynput>=1.7.6",
+  "pywin32>=306; platform_system == 'Windows'",
+  "numpy>=1.26,<2.0",
+  "typing-extensions>=4.8",
+]
+
+[project.optional-dependencies]
+train = ["torch==2.13.0+cu126", "torchvision==0.28.0"]
+scrcpy = ["adbutils>=2.0", "av>=12.0"]
+openvino = ["openvino>=2025.0", "nncf>=2.14"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+parkour-ai = "parkour_ai.cli:main"
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+torchvision = { index = "pytorch-cu126" }
+
+[tool.uv]
+environments = ["sys_platform == 'win32' and platform_machine == 'AMD64' and python_version >= '3.12'"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

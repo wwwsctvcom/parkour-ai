@@ -1,0 +1,101 @@
+# PARKOUR AI configuration.
+# Copy this file to config.yaml, or let start.bat do it.
+# Capture source, control, backend, precision and intervals are also editable in the UI Settings page.
+adb:
+  path: adb
+  serial: null  # set explicitly (for example 127.0.0.1:16416) for MaaTouch/scrcpy
+
+device:
+  # Capture: window | scrcpy. Control: keyboard | maatouch.
+  screenshot: window
+  control: keyboard
+  window:
+    title: MuMu安卓设备
+    require_render_child: true
+    expected_aspect: 0.5625
+    aspect_tolerance: 0.08
+  scrcpy:
+    server_jar: vendor/runtime/scrcpy/scrcpy-server-v5.0.1.jar
+    server_version: 5.0.1
+    remote_jar: /data/local/tmp/scrcpy-server.jar
+    max_size: 720
+    max_fps: 30
+    bitrate: 8000000
+    control: false
+  maatouch:
+    binary: vendor/runtime/maatouch/maatouch
+    remote_path: /data/local/tmp/maatouch
+  keyboard:
+    hold_ms: 80
+    keys:
+      left: a
+      right: d
+      jump: w
+      slide: s
+
+game:
+  target_window_title: MuMu
+  auto_focus: true
+  capture_region: null
+  exclude_regions: []
+
+collector:
+  interval_ms: 40
+  ring_buffer_seconds: 2.0
+  max_frame_age_ms: 80
+  nothing_sample_interval_ms: 350
+  idle_grace_ms: 180
+  actions:
+    a: left
+    d: right
+    w: jump
+    s: slide
+  review_frame_interval_ms: 200
+  review_max_dimension: 640
+  review_jpeg_quality: 75
+  collision_key: f9
+  collision_undo_key: f10
+  undo_key: f11
+  collision_lookback_seconds: 6.0
+  collision_post_roll_seconds: 3.0
+  collision_undo_window_seconds: 15.0
+
+actions:
+  swipe_duration_ms: 170
+  horizontal_start_x: 0.68
+  horizontal_end_x: 0.32
+  vertical_start_y: 0.78
+  vertical_end_y: 0.32
+  swipe_x: 0.50
+
+training:
+  image_size: 224
+  batch_size: 16
+  epochs: 12
+  learning_rate: 0.0003
+  validation_fraction: 0.2
+  seed: 42
+  num_workers: 0
+  weights: DEFAULT
+  init_checkpoint: null
+  auto_resume: true
+  horizontal_flip_probability: 0.25
+  color_jitter_strength: 0.10
+  class_balance_power: 0.5
+  max_action_frame_age_ms: 80
+  output: artifacts/best.pt
+
+play:
+  model: artifacts/best.pt
+  backend: torch          # torch | openvino
+  openvino:
+    precision: int8      # fp32 | int8
+    dir: artifacts/openvino
+    device: CPU
+    threads: 0
+    num_streams: 1
+  require_foreground: true
+  interval_ms: 40
+  confidence_threshold: 0.5
+  cooldown_ms: 450
+  repeat_after_ms: 950
