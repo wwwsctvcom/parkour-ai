@@ -1,0 +1,6 @@
+laya[vision]>=0.5.10
+PyYAML>=6.0
+Pillow>=10.0
+numpy>=1.26,<2.0
+pywin32>=306; platform_system == "Windows"
+pynput>=1.7.6

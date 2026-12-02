@@ -250,6 +250,13 @@ Relevant configuration is under `rl:` and `coin:`. The default reward is intenti
 
 Data is never committed to the repository; collect your own sessions. PPO does not modify `artifacts/best.pt`.
 
+## Decision-model experiments
+
+`experiments/decision_models/` is a separate sandbox for JEV/Laya-style typed decision
+models. It does not modify the deployed SFT policy. See its README for the Laya image probe
+and the JEV notes. Laya is local and supports images; JEV is an API model that expects a
+text state and Python >= 3.14.
+
 ## Inference
 
 | Backend | Device | Notes |
@@ -351,6 +358,7 @@ scripts/
   evaluate.py        held-out checkpoint evaluation
   train_ppo.py       stage-2 PPO training
 tests/               core data/model/inference/UI-command tests
+experiments/decision_models/  JEV/Laya decision-model sandbox
 artifacts/best.pt    deployed checkpoint
 docs/ui.png          UI screenshot
 vendor/runtime/  MaaTouch and scrcpy server assets

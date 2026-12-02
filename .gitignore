@@ -6,6 +6,9 @@ config.yaml
 data/sessions/
 data/*.jsonl
 logs/
-experiments/
 artifacts/openvino/
 artifacts/*.zip
+
+# decision-model experiment local environment / downloads
+experiments/decision_models/.venv*/
+experiments/decision_models/models/
