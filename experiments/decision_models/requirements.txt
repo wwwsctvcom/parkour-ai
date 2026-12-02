@@ -1,4 +1,11 @@
+# Install a CUDA build of torch/torchvision first; these entries do not select a CUDA wheel.
+torch>=2.0
+torchvision>=0.19
 laya[vision]>=0.5.10
+# Qwen3.5 linear-attention kernels. Without these the vision path falls back to a very
+# slow reference implementation (minutes per frame on a GTX 1650).
+flash-linear-attention>=0.6.0
+triton-windows>=3.9,<3.10; platform_system == "Windows"
 PyYAML>=6.0
 Pillow>=10.0
 numpy>=1.26,<2.0

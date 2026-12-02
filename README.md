@@ -250,12 +250,15 @@ Relevant configuration is under `rl:` and `coin:`. The default reward is intenti
 
 Data is never committed to the repository; collect your own sessions. PPO does not modify `artifacts/best.pt`.
 
-## Decision-model experiments
+## Decision-model experiment
 
-`experiments/decision_models/` is a separate sandbox for JEV/Laya-style typed decision
-models. It does not modify the deployed SFT policy. See its README for the Laya image probe
-and the JEV notes. Laya is local and supports images; JEV is an API model that expects a
-text state and Python >= 3.14.
+`experiments/decision_models/` is a separate sandbox for a **local, image-capable** decision
+reader. It runs Laya 0.5.10 with its local 0.8B `vegaml` vision reader on CUDA, asks a
+typed `left/right/jump/slide/nothing` question, and can optionally send the chosen action.
+It does not modify `best.pt` or the deployed SFT path, and it uses no API key. API-only
+models such as JEV are intentionally not part of this experiment. On the 4 GB GTX 1650 it
+peaks at 3.47 GB and takes 16–18 s per warm decision, so it is a high-level experiment, not
+a real-time controller. See the sandbox README for setup and commands.
 
 ## Inference
 
@@ -358,7 +361,7 @@ scripts/
   evaluate.py        held-out checkpoint evaluation
   train_ppo.py       stage-2 PPO training
 tests/               core data/model/inference/UI-command tests
-experiments/decision_models/  JEV/Laya decision-model sandbox
+experiments/decision_models/  local GPU Laya image-decision sandbox
 artifacts/best.pt    deployed checkpoint
 docs/ui.png          UI screenshot
 vendor/runtime/  MaaTouch and scrcpy server assets
